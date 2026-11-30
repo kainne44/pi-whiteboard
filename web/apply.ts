@@ -348,6 +348,7 @@ export function applyOps(editor: Editor, ops: Op[]): OpsResult {
 		const bounds = all.length ? editor.getShapesPageBounds(all) : undefined;
 		const start = op.x !== undefined && op.y !== undefined ? { x: op.x, y: op.y } : bounds ? { x: bounds.minX, y: bounds.minY } : freeSpot();
 		let x = start.x;
+		const frameIds: string[] = [];
 		for (const g of op.groups) {
 			const fid = sid(g.id ?? `theme-${slug(g.label)}`);
 			if (!editor.getShape(fid)) editor.createShape({ id: fid, type: "frame", parentId: pageId, x, y: start.y, props: { name: g.label, w: 300, h: 200, ...defined({ color: g.color }) }, meta: { agent: true, fit: true } } as never);
@@ -356,11 +357,12 @@ export function applyOps(editor: Editor, ops: Op[]): OpsResult {
 			if (members.length) editor.reparentShapes(members, fid);
 			grid(members, { x: PAD, y: PAD }, Math.min(3, Math.ceil(Math.sqrt(members.length))), 24);
 			fit(fid);
+			frameIds.push(`${short(fid)} "${g.label}"`);
 			touched.add(fid);
 			for (const m of members) touched.add(m);
 			x += size(fid).w + 60;
 		}
-		lines.push(`clustered ${all.length} shapes into ${op.groups.length} groups: ${op.groups.map((g) => g.label).join(", ")}`);
+		lines.push(`clustered ${all.length} shapes into ${op.groups.length} groups: ${op.groups.map((g) => g.label).join(", ")} (frame ids: ${frameIds.join(", ")})`);
 	}
 
 	function fit(id: TLShapeId) {

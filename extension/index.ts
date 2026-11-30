@@ -60,7 +60,7 @@ const OpSchema = Type.Object({
 			Type.Object({
 				label: Type.String({ description: "theme title" }),
 				ids: Type.Array(Type.String(), { description: "shapes in this theme" }),
-				id: Type.Optional(Type.String({ description: "frame id (default from the label)" })),
+				id: Type.Optional(Type.String({ description: "frame id; default 'theme-<label in kebab-case>', e.g. 'theme-quick-wins'. Use it to connect or update the group." })),
 				color: Type.Optional(StringEnum(COLORS)),
 			}),
 			{ description: "cluster: one frame per group; the shapes move into it and are arranged in a grid; frames are placed in a row" },
@@ -109,8 +109,9 @@ export default function (pi: ExtensionAPI) {
 			execFile(custom, [url], () => {});
 			return;
 		}
-		const [cmd, args] = process.platform === "darwin" ? ["open", [url]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : ["xdg-open", [url]];
-		execFile(cmd, args as string[], () => {});
+		if (process.platform === "darwin") execFile("open", [url], () => {});
+		else if (process.platform === "win32") execFile("cmd", ["/c", "start", "", url], () => {});
+		else execFile("xdg-open", [url], () => {});
 	}
 
 	async function open(path: string | undefined, forceBrowser: boolean) {
@@ -189,7 +190,7 @@ export default function (pi: ExtensionAPI) {
 	});
 	pi.on("agent_end", (event) => {
 		if (!boardRun || !server?.connected) return;
-		const last = [...event.messages].reverse().find((m) => m.role === "assistant" && Array.isArray(m.content) && m.content.some((c) => c.type === "text" && c.text.trim()));
+		const last = event.messages.toReversed().find((m) => m.role === "assistant" && Array.isArray(m.content) && m.content.some((c) => c.type === "text" && c.text.trim()));
 		if (!last || last.role !== "assistant") return;
 		const text = last.content
 			.filter((c) => c.type === "text")

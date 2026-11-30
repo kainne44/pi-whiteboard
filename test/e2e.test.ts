@@ -136,7 +136,7 @@ test("pi opens, edits, reads and looks at the board", { skip }, async () => {
 		],
 	});
 	const out = text(edited);
-	assert.match(out, /clustered 4 shapes into 2 groups: Incentives, Convenience/);
+	assert.match(out, /clustered 4 shapes into 2 groups: Incentives, Convenience \(frame ids: theme-incentives "Incentives", theme-convenience "Convenience"\)/);
 	assert.match(out, /connect nope->goal: from "nope" isn't on the board/);
 	assert.match(out, /frame theme-incentives "Incentives"[^\n]*\n {2}note n1 "free shipping"/);
 	assert.match(out, /arrow n2->goal n2 → goal "drives"/);
